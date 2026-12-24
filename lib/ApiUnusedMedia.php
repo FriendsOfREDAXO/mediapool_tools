@@ -14,6 +14,11 @@ use rex_path;
 
 class ApiUnusedMedia extends rex_api_function
 {
+    protected function requiresCsrfProtection()
+    {
+        return true;
+    }
+
     /**
      * @return rex_api_result
      */

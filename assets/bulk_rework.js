@@ -1,3 +1,10 @@
+// Text sicher in HTML einsetzen
+function mediapoolToolsEscape(value) {
+    return String(value).replace(/[&<>"']/g, function (c) {
+        return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+    });
+}
+
 
 $(document).on('rex:ready', function (event, element) {
     if(!$('body#rex-page-mediapool-tools-bulk-rework').length) {
@@ -81,7 +88,7 @@ $(document).on('rex:ready', function (event, element) {
 
         // Starte Batch
         $.ajax({
-            url: window.location.pathname + '?rex-api-call=mediapool_tools_bulk_process',
+            url: rex.mediapool_tools_api.bulk,
             method: 'POST',
             dataType: 'json',
             data: {
@@ -241,8 +248,8 @@ $(document).on('rex:ready', function (event, element) {
                         <div style="display: flex; align-items: center;">
                             <div class="spinner-border spinner-border-sm text-primary" style="margin-right: 8px; width: 16px; height: 16px;"></div>
                             <div>
-                                <div style="font-weight: bold; font-size: 13px;">${filename}</div>
-                                <div style="font-size: 11px; color: #666;">seit ${duration}s</div>
+                                <div style="font-weight: bold; font-size: 13px;">${mediapoolToolsEscape(filename)}</div>
+                                <div style="font-size: 11px; color: #666;">seit ${mediapoolToolsEscape(duration)}s</div>
                             </div>
                         </div>
                     </div>
@@ -315,7 +322,7 @@ $(document).on('rex:ready', function (event, element) {
             if (!this.running) return;
 
             $.ajax({
-                url: window.location.pathname + '?rex-api-call=mediapool_tools_bulk_process',
+                url: rex.mediapool_tools_api.bulk,
                 method: 'POST',
                 dataType: 'json',
                 data: {
@@ -356,7 +363,7 @@ $(document).on('rex:ready', function (event, element) {
         handleError(message) {
             this.running = false;
             $('#batch-status-text').text('Fehler');
-            $('#batch-details').html(`<div class="alert alert-danger">${message}</div>`);
+            $('#batch-details').html(`<div class="alert alert-danger">${mediapoolToolsEscape(message)}</div>`);
             $('#cancel-batch').hide();
             $('#close-modal').show();
         }

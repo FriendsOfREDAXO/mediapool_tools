@@ -176,6 +176,15 @@ class BulkRework
      */
     public static function startBatchProcessing(array $filenames, ?int $maxWidth = null, ?int $maxHeight = null): string
     {
+        // Nur Bilder aus dem Medienpool
+        $filenames = array_values(array_filter(
+            array_unique(array_map('strval', $filenames)),
+            static fn (string $filename): bool => '' !== $filename
+                && $filename === basename($filename)
+                && ($media = rex_media::get($filename)) instanceof rex_media
+                && $media->isImage(),
+        ));
+
         $batchId = uniqid('batch_', true);
         
         $batchData = [
@@ -211,6 +220,9 @@ class BulkRework
      */
     public static function getBatchStatus(string $batchId): ?array
     {
+        if (1 !== preg_match('/^batch_[a-f0-9]+\.[0-9]+$/', $batchId)) {
+            return null;
+        }
         $cacheFile = rex_path::addonCache('mediapool_tools', self::BATCH_CACHE_KEY . $batchId . '.json');
         
         if (!file_exists($cacheFile)) {

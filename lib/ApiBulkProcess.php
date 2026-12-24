@@ -13,6 +13,11 @@ use rex_response;
  */
 class ApiBulkProcess extends rex_api_function
 {
+    protected function requiresCsrfProtection()
+    {
+        return true;
+    }
+
     /**
      * @return rex_api_result
      */

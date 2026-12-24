@@ -1,3 +1,10 @@
+// Text sicher in HTML einsetzen
+function mediapoolToolsEscape(value) {
+    return String(value).replace(/[&<>"']/g, function (c) {
+        return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+    });
+}
+
 
 $(document).on('rex:ready', function (event, element) {
     if (!$('body#rex-page-mediapool-tools-unused-media').length) {
@@ -22,7 +29,7 @@ $(document).on('rex:ready', function (event, element) {
 
     function startScan() {
         $.ajax({
-            url: window.location.pathname + '?rex-api-call=mediapool_tools_unused_media',
+            url: rex.mediapool_tools_api.unused,
             method: 'POST',
             data: { action: 'start_scan' },
             success: function (res) {
@@ -38,7 +45,7 @@ $(document).on('rex:ready', function (event, element) {
 
     function processStep(batchId) {
         $.ajax({
-            url: window.location.pathname + '?rex-api-call=mediapool_tools_unused_media',
+            url: rex.mediapool_tools_api.unused,
             method: 'POST',
             data: { action: 'scan_step', batchId: batchId },
             success: function (res) {
@@ -174,7 +181,7 @@ $(document).on('rex:ready', function (event, element) {
         $('#scan-status-text').html(mediapool_tools_i18n.please_wait);
         
         $.ajax({
-            url: window.location.pathname + '?rex-api-call=mediapool_tools_unused_media',
+            url: rex.mediapool_tools_api.unused,
             method: 'POST',
             data: Object.assign({ action: action }, data),
             success: function(res) {
@@ -207,9 +214,9 @@ $(document).on('rex:ready', function (event, element) {
         
         let content = '';
         if (type === 'image') {
-            content = '<img src="' + url + '" class="img-responsive" style="margin: 0 auto; max-height: 80vh;">';
+            content = '<img src="' + mediapoolToolsEscape(url) + '" class="img-responsive" style="margin: 0 auto; max-height: 80vh;">';
         } else if (type === 'video') {
-            content = '<video controls style="width: 100%; max-height: 80vh;"><source src="' + url + '">Your browser does not support the video tag.</video>';
+            content = '<video controls style="width: 100%; max-height: 80vh;"><source src="' + mediapoolToolsEscape(url) + '">Your browser does not support the video tag.</video>';
         }
         
         let modal = `
@@ -218,7 +225,7 @@ $(document).on('rex:ready', function (event, element) {
                     <div class="modal-content">
                         <div class="modal-header">
                             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                            <h4 class="modal-title">${title}</h4>
+                            <h4 class="modal-title">${mediapoolToolsEscape(title)}</h4>
                         </div>
                         <div class="modal-body text-center" style="background: #333; min-height: 200px; display: flex; align-items: center; justify-content: center;">
                             ${content}

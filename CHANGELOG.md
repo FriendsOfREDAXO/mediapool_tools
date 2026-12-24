@@ -2,6 +2,16 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [1.4.0] - 2026-12-24
+
+### Geändert
+- Alle Werkzeuge (Bulk-Resize, Unbenutzte Medien, Duplikate) senden ihre Aktionen mit Token, wie bereits „Defekte Dateien“.
+- Duplikate: Jede Aktion prüft Anmeldung und Recht `mediapool_tools[duplicates]`. Zusammengeführt werden nur Dateien, die im Medienpool liegen und denselben Inhalt haben wie die behaltene Datei.
+- Benutzertabellen (REDAXO und YCom) werden beim Suchen und Ersetzen von Verweisen nicht mehr durchsucht.
+- Bulk-Resize verarbeitet nur Bilder aus dem Medienpool.
+- Kennungen der Analyse-Läufe werden geprüft.
+- Dateinamen und Titel werden in Vorschau, Fortschritt und Meldungen als Text ausgegeben.
+
 ## [1.3.0] - 2026-10-12
 
 ### Hinzugefügt

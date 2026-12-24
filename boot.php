@@ -87,6 +87,15 @@ if (rex::isBackend() && rex::getUser()) {
     if ($page === 'mediapool/tools/broken_media') {
         rex_view::addJsFile($addon->getAssetsUrl('broken_media.js'));
     }
+
+    // API-Adressen mit CSRF-Token für die Werkzeuge (im JS als rex.mediapool_tools_api)
+    if (is_string($page) && str_starts_with($page, 'mediapool/tools/')) {
+        rex_view::setJsProperty('mediapool_tools_api', [
+            'bulk' => rex_url::backendController(FriendsOfRedaxo\MediapoolTools\ApiBulkProcess::getUrlParams(), false),
+            'unused' => rex_url::backendController(FriendsOfRedaxo\MediapoolTools\ApiUnusedMedia::getUrlParams(), false),
+            'duplicates' => rex_url::backendController(FriendsOfRedaxo\MediapoolTools\ApiDuplicates::getUrlParams(), false),
+        ]);
+    }
 }
 
 // Media In Use Check registrieren (Global, auch wenn nicht im Addon Backend)

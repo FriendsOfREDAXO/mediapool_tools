@@ -292,6 +292,9 @@ class UnusedMediaAnalysis
      */
     public static function getBatchStatus(string $batchId): ?array
     {
+        if (1 !== preg_match('/^analysis_[a-f0-9]+\.[0-9]+$/', $batchId)) {
+            return null;
+        }
         $file = rex_path::addonCache('mediapool_tools', self::BATCH_CACHE_KEY . $batchId . '.json');
         if (file_exists($file)) {
             return json_decode(rex_file::get($file), true);

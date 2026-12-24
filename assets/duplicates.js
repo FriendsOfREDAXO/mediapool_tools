@@ -14,7 +14,7 @@ $(document).on('rex:ready', function () {
         showProgressModal();
         
         $.ajax({
-            url: 'index.php?rex-api-call=mediapool_tools_duplicates',
+            url: rex.mediapool_tools_api.duplicates,
             method: 'POST',
             data: { action: 'start_scan' },
             success: function (res) {
@@ -30,7 +30,7 @@ $(document).on('rex:ready', function () {
 
     function processBatch(batchId) {
         $.ajax({
-            url: 'index.php?rex-api-call=mediapool_tools_duplicates',
+            url: rex.mediapool_tools_api.duplicates,
             method: 'POST',
             data: { action: 'process_batch', batchId: batchId },
             success: function (res) {
@@ -54,7 +54,7 @@ $(document).on('rex:ready', function () {
 
     function showResults(batchId) {
         $.ajax({
-             url: 'index.php?rex-api-call=mediapool_tools_duplicates',
+             url: rex.mediapool_tools_api.duplicates,
              method: 'POST',
              data: { action: 'get_result', batchId: batchId },
              success: function (res) {
@@ -93,7 +93,7 @@ $(document).on('rex:ready', function () {
              
              // Step 1: Get Tables
              $.ajax({
-                 url: 'index.php?rex-api-call=mediapool_tools_duplicates',
+                 url: rex.mediapool_tools_api.duplicates,
                  method: 'POST',
                  data: { action: 'get_merge_tables' },
                  success: function (res) {
@@ -117,7 +117,7 @@ $(document).on('rex:ready', function () {
                              $('#dup-status-text').text('Processing table: ' + table + ' (' + (processedTables+1) + '/' + totalTables + ')');
                              
                              $.ajax({
-                                 url: 'index.php?rex-api-call=mediapool_tools_duplicates',
+                                 url: rex.mediapool_tools_api.duplicates,
                                  method: 'POST',
                                  data: { 
                                      action: 'process_table_merge', 
@@ -147,7 +147,7 @@ $(document).on('rex:ready', function () {
                          function finishMerge() {
                              $('#dup-status-text').text('Deleting duplicate files...');
                              $.ajax({
-                                 url: 'index.php?rex-api-call=mediapool_tools_duplicates',
+                                 url: rex.mediapool_tools_api.duplicates,
                                  method: 'POST',
                                  data: { 
                                      action: 'finish_merge', 
@@ -161,7 +161,7 @@ $(document).on('rex:ready', function () {
                                          // The message from server only knows about deleted files, not replaced refs from previous steps
                                          var msg = res.message + " (" + totalReplaced + " references replaced)";
                                          
-                                         var $successAlert = $('<div class="alert alert-success">' + msg + '</div>');
+                                         var $successAlert = $('<div class="alert alert-success"></div>').text(msg);
                                          $form.closest('.panel').replaceWith($successAlert);
                                      } else {
                                          alert('Error: ' + res.message);
