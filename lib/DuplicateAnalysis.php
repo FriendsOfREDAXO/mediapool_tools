@@ -117,6 +117,9 @@ class DuplicateAnalysis
 
     private static function getStatus(string $batchId)
     {
+        if (1 !== preg_match('/^dup_[a-f0-9]+\.[0-9]+$/', $batchId)) {
+            return null;
+        }
         $file = rex_path::addonCache('mediapool_tools', self::CACHE_KEY . $batchId . '.json');
         if (file_exists($file)) {
             return json_decode(rex_file::get($file), true);
@@ -186,6 +189,7 @@ class DuplicateAnalysis
 
         foreach ($tables as $table) {
              if (in_array($table, $ignoredTables)) continue;
+             if (self::isProtectedTable($table)) continue;
              
              // Check prefixes
              foreach ($ignoredPrefixes as $prefix) {
@@ -258,7 +262,56 @@ class DuplicateAnalysis
         ];
     }
 
+    /**
+     * Benutzerkonten (REDAXO und YCom) werden nie durchsucht oder verändert.
+     */
+    public static function isProtectedTable(string $table): bool
+    {
+        return str_starts_with($table, rex::getTable('user'))
+            || str_starts_with($table, rex::getTablePrefix() . 'ycom_');
+    }
+
+    /**
+     * Prüft, ob alle Dateien existierende Medien mit identischem Inhalt sind.
+     *
+     * @param list<string> $replaceFilenames
+     */
+    public static function isIdenticalGroup(string $keepFilename, array $replaceFilenames): bool
+    {
+        $keepPath = self::mediaPath($keepFilename);
+        if (null === $keepPath) {
+            return false;
+        }
+        $size = filesize($keepPath);
+        $hash = md5_file($keepPath);
+
+        foreach ($replaceFilenames as $filename) {
+            if ($filename === $keepFilename) {
+                continue;
+            }
+            $path = self::mediaPath($filename);
+            if (null === $path || filesize($path) !== $size || md5_file($path) !== $hash) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static function mediaPath(string $filename): ?string
+    {
+        if ('' === $filename || $filename !== basename($filename) || !\rex_media::get($filename) instanceof \rex_media) {
+            return null;
+        }
+        $path = rex_path::media($filename);
+
+        return is_file($path) ? $path : null;
+    }
+
     public static function processTable(string $table, string $keep, array $replaceFilenames): int {
+        if (self::isProtectedTable($table)) {
+            return 0;
+        }
         $count = 0;
         $sql = rex_sql::factory();
 

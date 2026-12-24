@@ -10,8 +10,20 @@ use rex_api_result;
 
 class ApiDuplicates extends rex_api_function
 {
+    protected function requiresCsrfProtection()
+    {
+        return true;
+    }
+
     public function execute()
     {
+        rex_response::cleanOutputBuffers();
+
+        $user = rex::getUser();
+        if (!$user || (!$user->isAdmin() && !$user->hasPerm('mediapool_tools[duplicates]'))) {
+            $this->sendError('Permission denied');
+        }
+
         $action = rex_request('action', 'string');
         
         switch ($action) {
@@ -63,6 +75,7 @@ class ApiDuplicates extends rex_api_function
         if (!$table || !$keep || empty($replace)) {
             $this->sendError('Missing input');
         }
+        $replace = $this->validatedGroup($keep, $replace);
 
         // Security check: ensure table is one of the allowed ones to prevent arbitrary SQL exec if logic was different?
         // But getTablesForSearch() returns all tables, so...
@@ -89,6 +102,7 @@ class ApiDuplicates extends rex_api_function
         if (!$keep || empty($replace)) {
             $this->sendError('Missing input');
         }
+        $replace = $this->validatedGroup($keep, $replace);
 
         $result = DuplicateAnalysis::deleteFiles($keep, $replace);
         
@@ -110,6 +124,7 @@ class ApiDuplicates extends rex_api_function
         if (!$keep || empty($replace)) {
             $this->sendError('Missing input');
         }
+        $replace = $this->validatedGroup($keep, $replace);
 
         $result = DuplicateAnalysis::mergeFiles($keep, $replace);
 
@@ -121,6 +136,23 @@ class ApiDuplicates extends rex_api_function
 
         rex_response::sendJson(['success' => true, 'data' => $result, 'message' => $msg]);
         exit;
+    }
+
+    /**
+     * Nur echte Duplikate dürfen zusammengeführt werden: alle Dateien existieren im Medienpool
+     * und haben denselben Inhalt wie die zu behaltende Datei.
+     *
+     * @param array<mixed> $replace
+     * @return list<string>
+     */
+    private function validatedGroup(string $keep, array $replace): array
+    {
+        $replace = array_values(array_unique(array_map('strval', $replace)));
+        if (count($replace) > 100 || !DuplicateAnalysis::isIdenticalGroup($keep, $replace)) {
+            $this->sendError('Invalid duplicate group');
+        }
+
+        return $replace;
     }
 
     private function sendError($msg) {

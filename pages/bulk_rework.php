@@ -218,7 +218,7 @@ $list->setColumnLayout(
     ]
 );
 $list->setColumnFormat('toggle-select-all', 'custom', static function ($params) use ($list) {
-    return str_replace('value="###id###"', 'value="' . $list->getValue('filename') . '"', $params['subject']);
+    return str_replace('value="###id###"', 'value="' . rex_escape((string) $list->getValue('filename')) . '"', $params['subject']);
 });
 
 $listContent = $list->get();
